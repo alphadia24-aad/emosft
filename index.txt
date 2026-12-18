@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f7a3f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EMOSFT G-KOTHIARY" />
+  <meta name="description" content="EMOSFT G-KOTHIARY — Vente de produits alimentaires à Tambacounda. Riz, farine, huile. Livraison et retrait Garage Kothiary. Orange Money et Wave." />
+  <title>EMOSFT G-KOTHIARY — Tambacounda</title>
+  <meta name="claude:search" content="Application mobile de boutique alimentaire, installable sur l'écran d'accueil d'un téléphone. Le client parcourt le catalogue (riz, farine, huile), remplit son panier, choisit livraison ou retrait, puis envoie sa commande par WhatsApp. Interface verte et jaune avec barre d'onglets en bas, suivi des commandes et espace de gestion du stock." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f7a3f'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23e8b923'/%3E%3Ctext x='32' y='38' text-anchor='middle' font-size='18'%3E🐧%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --green: #0f7a3f;
+      --green-dark: #0a542b;
+      --green-soft: #e8f6ee;
+      --gold: #e8b923;
+      --gold-dark: #c9a017;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f4f7f5;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --orange: #ff7900;
+      --wave: #1dc4f4;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(15, 122, 63, 0.12);
+      --nav-h: 74px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    }
+    img { max-width: 100%; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: linear-gradient(135deg, var(--green-dark), var(--green));
+      color: #fff;
+      padding: 14px 16px 16px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 8px 20px rgba(10, 84, 43, 0.25);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .brand h1 { font-size: 15px; line-height: 1.15; }
+    .brand p { font-size: 11px; opacity: .85; }
+    .icon-btn {
+      width: 40px; height: 40px; border: 0; border-radius: 12px;
+      background: rgba(255,255,255,.14); color: #fff;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .badge {
+      position: absolute; top: -4px; right: -4px;
+      background: var(--gold); color: #111; font-size: 10px; font-weight: 800;
+      min-width: 18px; height: 18px; border-radius: 99px;
+      display: grid; place-items: center; padding: 0 4px;
+    }
+
+    .page { display: none; animation: fade .25s ease; }
+    .page.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      margin: 16px; padding: 18px;
+      background: linear-gradient(160deg, #fff 0%, #fff8dc 55%, #e8f6ee 100%);
+      border: 1px solid #efe4b0; border-radius: 24px; box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .logo-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .logo-wrap svg { width: 168px; height: 168px; }
+    .hero h2 { font-size: 18px; margin-bottom: 4px; }
+    .hero .tag { color: var(--green); font-weight: 800; font-size: 13px; letter-spacing: .4px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 12px; }
+    .chip {
+      background: var(--green-soft); color: var(--green-dark);
+      border-radius: 999px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+    }
+
+    .section { padding: 0 16px 16px; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin: 8px 0 12px; }
+    .section-title h3 { font-size: 16px; }
+    .linkish { background: none; border: 0; color: var(--green); font-weight: 700; }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .grid.products { grid-template-columns: 1fr 1fr 1fr; } .wrap { max-width: 980px; margin: 0 auto; } }
+
+    .card {
+      background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; border: 1px solid #edf2ee;
+    }
+    .product-art {
+      height: 130px; display: grid; place-items: center;
+      background: linear-gradient(180deg, #f8fafc, #eef6f1);
+      font-size: 54px;
+    }
+    .card-body { padding: 14px; }
+    .cat { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 700; }
+    .price { color: var(--green-dark); font-size: 20px; font-weight: 800; }
+    .stock { font-size: 12px; color: var(--muted); margin: 4px 0 10px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .btn {
+      border: 0; border-radius: 12px; padding: 11px 14px; font-weight: 800;
+      background: var(--green); color: #fff; width: 100%;
+    }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn.gold { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #111; }
+    .btn.blue { background: var(--blue); }
+    .btn.ghost { background: #fff; color: var(--green-dark); border: 1.5px solid var(--green); }
+    .btn.orange { background: var(--orange); }
+    .btn.wave { background: #00b4d8; }
+    .btn.danger { background: var(--danger); }
+    .qty {
+      display: flex; align-items: center; gap: 8px; background: #f1f5f9;
+      border-radius: 12px; padding: 4px;
+    }
+    .qty button {
+      width: 32px; height: 32px; border: 0; border-radius: 10px; background: #fff; font-weight: 800;
+    }
+
+    .search {
+      margin: 0 16px 12px; display: flex; gap: 8px;
+    }
+    .search input, .field input, .field select, .field textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; background: #fff; outline: none;
+    }
+    .search input:focus, .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--green);
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: #334155; }
+
+    .cart-item { display: flex; gap: 12px; padding: 12px; }
+    .cart-item .thumb { width: 64px; height: 64px; border-radius: 14px; background: #f1f5f9; display: grid; place-items: center; font-size: 28px; flex-shrink: 0; }
+    .totals { padding: 14px 16px 8px; }
+    .tot-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+    .tot-line.strong { font-size: 18px; font-weight: 800; color: var(--green-dark); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+    .pay-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pay-card {
+      border: 2px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; background: #fff;
+    }
+    .pay-card.selected { border-color: var(--green); background: var(--green-soft); }
+    .pay-card b { display: block; margin-top: 6px; }
+
+    .status {
+      display: inline-block; padding: 4px 8px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+    }
+    .s-recue { background: #e2e8f0; }
+    .s-confirmee { background: #dbeafe; color: #1d4ed8; }
+    .s-preparee { background: #fef3c7; color: #92400e; }
+    .s-livraison { background: #ffedd5; color: #9a3412; }
+    .s-livree { background: #dcfce7; color: #166534; }
+    .s-annulee { background: #fee2e2; color: #991b1b; }
+
+    .banner {
+      margin: 12px 16px; padding: 12px 14px; border-radius: 14px;
+      background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 13px;
+    }
+    .ok-banner {
+      background: #ecfdf5; border-color: #a7f3d0; color: #065f46;
+    }
+    .steps { display: flex; gap: 6px; margin: 16px 0; }
+    .steps span { flex: 1; height: 6px; background: #e2e8f0; border-radius: 99px; }
+    .steps span.on { background: var(--green); }
+
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #fff; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    .bottom-nav button {
+      border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .bottom-nav button.active { color: var(--green-dark); }
+    .bottom-nav svg { width: 22px; height: 22px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 80;
+      display: grid; place-items: end;
+    }
+    .sheet {
+      background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 18px 16px 28px;
+      max-height: 88vh; overflow: auto;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: calc(var(--nav-h) + 16px); transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 999px;
+      font-size: 13px; z-index: 90; opacity: 0; pointer-events: none; transition: .25s;
+      max-width: calc(100vw - 32px); text-align: center;
+    }
+    .install-box { margin: 12px 16px; padding: 16px; display: flex; gap: 14px; align-items: flex-start; }
+    .install-box img { width: 52px; height: 52px; border-radius: 14px; flex-shrink: 0; }
+    .install-box b { display: block; font-size: 15px; margin-bottom: 6px; }
+    .install-box ol { margin: 6px 0 0 18px; font-size: 14px; line-height: 1.5; }
+    .install-box .btn { margin-top: 10px; }
+    .install-box details { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .install-box summary { cursor: pointer; font-weight: 700; color: var(--green-dark); min-height: 32px; display: flex; align-items: center; }
+    .toast.show { opacity: 1; }
+    .empty { text-align: center; padding: 40px 16px; color: var(--muted); }
+    .admin-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat { background: #fff; border-radius: 16px; padding: 14px; box-shadow: var(--shadow); }
+    .stat b { display: block; font-size: 20px; color: var(--green-dark); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 16px; overflow: hidden; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+    .wa {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      background: #25D366; color: #fff; text-decoration: none; border-radius: 12px;
+      padding: 12px; font-weight: 800;
+    }
+    .info-list { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+    .info-list div { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .info-list div:last-child { border-bottom: 0; }
+    .muted { color: var(--muted); }
+    .tiny { font-size: 12px; color: var(--muted); }
+    .pad { padding: 16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="96" fill="#0f7a3f"/>
+          <circle cx="100" cy="100" r="82" fill="#fff"/>
+          <path d="M28 100a72 72 0 0 1 144 0" fill="none" stroke="#e8b923" stroke-width="14"/>
+          <path d="M36 100a64 64 0 0 0 128 0" fill="none" stroke="#2563eb" stroke-width="10"/>
+        </svg>
+        <div>
+          <h1>EMOSFT G-KOTHIARY</h1>
+          <p>Tambacounda · Produits alimentaires</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnSearch" title="Recherche">🔍</button>
+      <button class="icon-btn" id="btnCartTop" title="Panier" style="position:relative">
+        🛒<span class="badge" id="cartBadge">0</span>
+      </button>
+    </header>
+
+    <div id="searchBar" class="search hidden">
+      <input id="q" type="search" placeholder="Rechercher un produit..." />
+    </div>
+
+    <main>
+      <section id="page-home" class="page active">
+        <div class="hero">
+          <div class="logo-wrap" id="logoBox"></div>
+          <div class="tag">TAMBACOUNDA</div>
+          <h2>Je vends des produits alimentaires</h2>
+          <p class="tiny">Riz · Farine FKS · Huile · Livraison et retrait Garage Kothiary</p>
+          <div class="chips">
+            <span class="chip">Lun–Sam 8h–18h</span>
+            <span class="chip">Orange Money</span>
+            <span class="chip">Wave</span>
+            <span class="chip">+221 78 106 67 62</span>
+          </div>
+        </div>
+        <div class="install-slot"></div>
+        <div class="banner ok-banner">Boutique locale à Tambacounda. Paiement réel Orange Money / Wave à activer avec vos comptes marchands. Cette version enregistre les commandes sur cet appareil.</div>
+        <div class="section">
+          <div class="section-title"><h3>Nos produits</h3><button class="linkish" data-go="catalog">Tout voir</button></div>
+          <div class="grid products" id="homeProducts"></div>
+        </div>
+        <div class="section">
+          <div class="section-title"><h3>Livraison &amp; retrait</h3></div>
+          <div class="info-list">
+            <div><span>Tambacounda centre</span><b>1 000 FCFA</b></div>
+            <div><span>Autres quartiers</span><b>2 000 FCFA</b></div>
+            <div><span>Autres zones</span><b>5 000 FCFA</b></div>
+            <div><span>Retrait Garage Kothiary</span><b>Gratuit</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-catalog" class="page">
+        <div class="section">
+          <div class="section-title"><h3>Catalogue</h3></div>
+          <div class="grid products" id="catalogProducts"></div>
+        </div>
+      </section>
+
+      <section id="page-product" class="page">
+        <div class="pad" id="productDetail"></div>
+      </section>
+
+      <section id="page-cart" class="page">
+        <div class="section-title pad" style="padding-bottom:0"><h3>Panier</h3></div>
+        <div id="cartList"></div>
+        <div id="cartTotals"></div>
+      </section>
+
+      <section id="page-checkout" class="page">
+        <div class="pad">
+          <h3>Commande</h3>
+          <div class="steps"><span class="on"></span><span></span><span></span></div>
+          <div class="field"><label>Nom complet</label><input id="cName" placeholder="Votre nom" /></div>
+          <div class="field"><label>Téléphone</label><input id="cPhone" type="tel" placeholder="77 000 00 00" /></div>
+          <div class="field"><label>Mode</label>
+            <select id="cMode">
+              <option value="livraison">Livraison</option>
+              <option value="retrait">Retrait au Garage Kothiary</option>
+            </select>
+          </div>
+          <div class="field" id="zoneField">
+            <label>Zone de livraison</label>
+            <select id="cZone">
+              <option value="centre">Tambacounda centre — 1 000 FCFA</option>
+              <option value="quartiers">Autres quartiers — 2 000 FCFA</option>
+              <option value="autres">Autres zones — 5 000 FCFA</option>
+            </select>
+          </div>
+          <div class="field"><label>Adresse / quartier / indication</label><textarea id="cAddress" rows="3" placeholder="Quartier, repère, Garage Kothiary..."></textarea></div>
+          <div class="field"><label>Note</label><input id="cNote" placeholder="Ex. : appeler à l'arrivée" /></div>
+          <button class="btn" id="toPayment">Continuer vers le paiement</button>
+        </div>
+      </section>
+
+      <section id="page-payment" class="page">
+        <div class="pad">
+          <h3>Paiement</h3>
+          <div class="steps"><span class="on"></span><span class="on"></span><span></span></div>
+          <div class="banner">Mode démonstration : aucun prélèvement réel n’est effectué. Après vos comptes marchands Orange Money et Wave, ce flux pourra déclencher le vrai paiement.</div>
+          <p class="tiny" style="margin-bottom:10px">Choisissez un moyen de paiement</p>
+          <div class="pay-choice">
+            <button class="pay-card selected" data-pay="orange" id="payOrange">
+              <div style="font-size:28px">🟠</div>
+              <b>Orange Money</b>
+              <span class="tiny">Sénégal · XOF</span>
+            </button>
+            <button class="pay-card" data-pay="wave" id="payWave">
+              <div style="font-size:28px">🐧</div>
+              <b>Wave</b>
+              <span class="tiny">Pingouin bleu · XOF</span>
+            </button>
+          </div>
+          <div class="field" style="margin-top:14px"><label>Numéro Mobile Money du client</label><input id="pPhone" type="tel" placeholder="77 / 78 / 76 ..." /></div>
+          <div id="payRecap"></div>
+          <button class="btn gold" id="confirmPay">Confirmer le paiement (démo)</button>
+        </div>
+      </section>
+
+      <section id="page-thanks" class="page">
+        <div class="pad" style="text-align:center">
+          <div style="font-size:56px">✅</div>
+          <h2>Commande enregistrée</h2>
+          <p id="thanksText" class="muted" style="margin:8px 0 16px"></p>
+          <div class="info-list" id="thanksBox"></div>
+          <br />
+          <a class="wa" id="waLink" href="#" target="_blank" rel="noopener">WhatsApp ne s'est pas ouvert ? Envoyer la commande</a>
+          <p class="tiny" style="margin-top:8px">WhatsApp s'ouvre automatiquement avec votre commande. Appuyez sur Envoyer pour la transmettre à la boutique.</p>
+          <br />
+          <button class="btn ghost" data-go="orders">Suivre ma commande</button>
+        </div>
+      </section>
+
+      <section id="page-orders" class="page">
+        <div class="section">
+          <div class="section-title"><h3>Mes commandes</h3></div>
+          <div id="ordersList"></div>
+        </div>
+      </section>
+
+      <section id="page-order" class="page">
+        <div class="pad" id="orderDetail"></div>
+      </section>
+
+      <section id="page-more" class="page">
+        <div class="pad">
+          <h3>Boutique</h3>
+          <div class="info-list" style="margin:12px 0">
+            <div><span>Nom</span><b>EMOSFT G-KOTHIARY</b></div>
+            <div><span>Ville</span><b>Tambacounda</b></div>
+            <div><span>Retrait</span><b>Garage Kothiary</b></div>
+            <div><span>Horaires</span><b>Lun–Sam, 8h–18h</b></div>
+            <div><span>Téléphone</span><b>+221 78 106 67 62</b></div>
+            <div><span>Paiements</span><b>Orange Money · Wave</b></div>
+            <div><span>Devise</span><b>FCFA (XOF)</b></div>
+          </div>
+          <a class="wa" href="https://wa.me/221781066762" target="_blank" rel="noopener">Contacter WhatsApp</a>
+          <div class="install-slot" style="margin:12px -16px 0"></div>
+          <br />
+          <button class="btn ghost" id="openAdmin">Espace administrateur</button>
+        </div>
+      </section>
+
+      <section id="page-admin" class="page">
+        <div class="pad">
+          <h3>Administration</h3>
+          <p class="tiny">Gestion locale des stocks, prix et commandes sur cet appareil.</p>
+          <div class="admin-stats" id="adminStats"></div>
+          <h4 style="margin:8px 0">Produits</h4>
+          <div id="adminProducts"></div>
+          <h4 style="margin:16px 0 8px">Commandes</h4>
+          <div id="adminOrders"></div>
+          <br />
+          <button class="btn ghost" id="resetDemo">Réinitialiser le catalogue de démo</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="active" data-go="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-10.5z"/></svg>
+      Accueil
+    </button>
+    <button data-go="catalog">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Produits
+    </button>
+    <button data-go="cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 12h11.2L21 8H7"/></svg>
+      Panier
+    </button>
+    <button data-go="orders">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h13v13H7z"/><path d="M4 4h13v3"/></svg>
+      Suivi
+    </button>
+    <button data-go="more">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      Plus
+    </button>
+  </nav>
+
+  <div id="adminModal" class="modal-bg hidden">
+    <div class="sheet">
+      <h3>Accès administrateur</h3>
+      <p class="tiny" style="margin:8px 0 12px">Code de démo local. Changez-le avant toute mise en ligne.</p>
+      <div class="field"><label>Code</label><input id="adminCode" type="password" placeholder="Code admin" /></div>
+      <button class="btn" id="adminLogin">Entrer</button>
+      <button class="btn ghost" id="adminCancel" style="margin-top:8px">Annuler</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WHATSAPP = "221781066762";
+    const ADMIN_CODE = "kothiary";
+    const ZONES = { centre: 1000, quartiers: 2000, autres: 5000, retrait: 0 };
+    const STATUS = [
+      { id: "recue", label: "Reçue" },
+      { id: "confirmee", label: "Confirmée" },
+      { id: "preparee", label: "Préparée" },
+      { id: "livraison", label: "En livraison" },
+      { id: "livree", label: "Livrée" },
+      { id: "annulee", label: "Annulée" }
+    ];
+    const DEFAULT_PRODUCTS = [
+      { id: "riz", name: "Riz ordinaire", pack: "50 kg", category: "Céréales", price: 15500, stock: 500, emoji: "🍚", desc: "Riz ordinaire en sac de 50 kg. Idéal pour familles, boutiques et restauration." },
+      { id: "farine", name: "Farine FKS", pack: "50 kg", category: "Farines", price: 15500, stock: 100, emoji: "🌾", desc: "Farine FKS en sac de 50 kg. Qualité boulangère et usage quotidien." },
+      { id: "huile", name: "Huile", pack: "20 L", category: "Huiles", price: 19500, stock: 50, emoji: "🛢️", desc: "Huile alimentaire en bidon de 20 litres." }
+    ];
+
+    const store = {
+      get(key, fallback) {
+        try { const v = JSON.parse(localStorage.getItem("egk_" + key)); return v == null ? fallback : v; }
+        catch { return fallback; }
+      },
+      set(key, value) { try { localStorage.setItem("egk_" + key, JSON.stringify(value)); } catch {} }
+    };
+
+    let products = store.get("products", DEFAULT_PRODUCTS.map(p => ({...p})));
+    let cart = store.get("cart", []);
+    let orders = store.get("orders", []);
+    let checkout = {};
+    let payMethod = "orange";
+    let currentProduct = null;
+
+    function save() {
+      store.set("products", products);
+      store.set("cart", cart);
+      store.set("orders", orders);
+    }
+    function money(n) { return Number(n).toLocaleString("fr-FR") + " FCFA"; }
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2200);
+    }
+    function cartCount() { return cart.reduce((s, i) => s + i.qty, 0); }
+    function cartSubtotal() {
+      return cart.reduce((s, i) => {
+        const p = products.find(x => x.id === i.id);
+        return s + (p ? p.price * i.qty : 0);
+      }, 0);
+    }
+    function updateBadge() { document.getElementById("cartBadge").textContent = cartCount(); }
+
+    function go(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      const el = document.getElementById("page-" + page);
+      if (el) el.classList.add("active");
+      document.querySelectorAll(".bottom-nav button").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-go") === page || (page === "product" && b.getAttribute("data-go") === "catalog") || (page === "checkout" && b.getAttribute("data-go") === "cart") || (page === "payment" && b.getAttribute("data-go") === "cart") || (page === "thanks" && b.getAttribute("data-go") === "orders") || (page === "order" && b.getAttribute("data-go") === "orders") || (page === "admin" && b.getAttribute("data-go") === "more"));
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "home") renderHome();
+      if (page === "catalog") renderCatalog();
+      if (page === "cart") renderCart();
+      if (page === "orders") renderOrders();
+      if (page === "more") {}
+      if (page === "admin") renderAdmin();
+      if (page === "payment") renderPayRecap();
+    }
+
+    function logoSVG() {
+      return `<svg viewBox="0 0 320 320" role="img" aria-label="Logo EMOSFT G-KOTHIARY">
+        <circle cx="160" cy="160" r="156" fill="#0f7a3f"/>
+        <circle cx="160" cy="160" r="138" fill="#fff"/>
+        <path d="M42 160a118 118 0 0 1 236 0" fill="none" stroke="#e8b923" stroke-width="22"/>
+        <path d="M54 168a106 106 0 0 0 212 0" fill="none" stroke="#2563eb" stroke-width="16"/>
+        <path d="M38 150 a122 122 0 0 1 244 0" fill="none" stroke="#0f7a3f" stroke-width="10"/>
+        <text x="160" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="#0f7a3f" font-family="Segoe UI, sans-serif">TAMBACOUNDA</text>
+        <ellipse cx="160" cy="108" rx="28" ry="26" fill="#3b82f6"/>
+        <circle cx="160" cy="96" r="16" fill="#60a5fa"/>
+        <ellipse cx="160" cy="102" rx="8" ry="5" fill="#fbbf24"/>
+        <circle cx="154" cy="92" r="2.2" fill="#0f172a"/>
+        <circle cx="166" cy="92" r="2.2" fill="#0f172a"/>
+        <rect x="148" y="112" width="24" height="10" rx="3" fill="#f59e0b"/>
+        <circle cx="154" cy="116" r="2" fill="#22c55e"/>
+        <circle cx="161" cy="115" r="2" fill="#ef4444"/>
+        <circle cx="167" cy="117" r="2" fill="#f97316"/>
+        <text x="160" y="168" text-anchor="middle" font-size="13" font-weight="800" fill="#111" font-family="Segoe UI, sans-serif">JE VENDS</text>
+        <text x="160" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="#111" font-family="Segoe UI, sans-serif">DES PRODUITS</text>
+        <text x="160" y="204" text-anchor="middle" font-size="13" font-weight="800" fill="#111" font-family="Segoe UI, sans-serif">ALIMENTAIRES</text>
+        <rect x="128" y="214" width="64" height="28" rx="8" fill="#e8b923"/>
+        <text x="160" y="233" text-anchor="middle" font-size="14">🛒</text>
+        <text x="160" y="268" text-anchor="middle" font-size="11" font-weight="800" fill="#111" font-family="Segoe UI, sans-serif">EMOSFT</text>
+        <text x="160" y="284" text-anchor="middle" font-size="11" font-weight="800" fill="#111" font-family="Segoe UI, sans-serif">G-KOTHIARY</text>
+      </svg>`;
+    }
+
+    function productCard(p) {
+      const out = p.stock <= 0;
+      return `<article class="card">
+        <div class="product-art">${p.emoji}</div>
+        <div class="card-body">
+          <div class="cat">${p.category}</div>
+          <h4>${p.name}</h4>
+          <div class="tiny">${p.pack}</div>
+          <div class="price">${money(p.price)}</div>
+          <div class="stock">${out ? "Rupture de stock" : "Stock : " + p.stock}</div>
+          <div class="row">
+            <button class="btn ghost" data-view="${p.id}">Voir</button>
+            <button class="btn" data-add="${p.id}" ${out ? "disabled" : ""}>Ajouter</button>
+          </div>
+        </div>
+      </article>`;
+    }
+
+    function filteredProducts() {
+      const q = (document.getElementById("q").value || "").toLowerCase().trim();
+      if (!q) return products;
+      return products.filter(p => (p.name + " " + p.pack + " " + p.category).toLowerCase().includes(q));
+    }
+    function renderHome() {
+      document.getElementById("logoBox").innerHTML = logoSVG();
+      document.getElementById("homeProducts").innerHTML = filteredProducts().map(productCard).join("");
+    }
+    function renderCatalog() {
+      const list = filteredProducts();
+      document.getElementById("catalogProducts").innerHTML = list.length ? list.map(productCard).join("") : `<div class="empty">Aucun produit</div>`;
+    }
+    function renderProduct(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      currentProduct = p;
+      const out = p.stock <= 0;
+      document.getElementById("productDetail").innerHTML = `
+        <div class="card">
+          <div class="product-art" style="height:180px;font-size:80px">${p.emoji}</div>
+          <div class="card-body">
+            <div class="cat">${p.category}</div>
+            <h2>${p.name}</h2>
+            <p class="muted">${p.pack}</p>
+            <div class="price">${money(p.price)}</div>
+            <p style="margin:10px 0">${p.desc}</p>
+            <p class="stock">${out ? "Rupture de stock" : p.stock + " disponibles"}</p>
+            <button class="btn" data-add="${p.id}" ${out ? "disabled" : ""}>Ajouter au panier</button>
+          </div>
+        </div>`;
+      go("product");
+    }
+
+    function addToCart(id, qty = 1) {
+      const p = products.find(x => x.id === id);
+      if (!p || p.stock <= 0) return toast("Produit indisponible");
+      const item = cart.find(i => i.id === id);
+      const next = (item ? item.qty : 0) + qty;
+      if (next > p.stock) return toast("Stock insuffisant");
+      if (item) item.qty = next; else cart.push({ id, qty });
+      save(); updateBadge(); toast(p.name + " ajouté");
+    }
+
+    function setQty(id, qty) {
+      const p = products.find(x => x.id === id);
+      qty = Math.max(0, Math.min(qty, p ? p.stock : 0));
+      if (qty === 0) cart = cart.filter(i => i.id !== id);
+      else {
+        const item = cart.find(i => i.id === id);
+        if (item) item.qty = qty;
+      }
+      save(); updateBadge(); renderCart();
+    }
+
+    function renderCart() {
+      updateBadge();
+      if (!cart.length) {
+        document.getElementById("cartList").innerHTML = `<div class="empty">Votre panier est vide.</div>`;
+        document.getElementById("cartTotals").innerHTML = "";
+        return;
+      }
+      document.getElementById("cartList").innerHTML = cart.map(i => {
+        const p = products.find(x => x.id === i.id) || { name: i.id, emoji: "📦", pack: "", price: 0, stock: 0 };
+        return `<div class="card cart-item">
+          <div class="thumb">${p.emoji}</div>
+          <div style="flex:1">
+            <b>${p.name}</b>
+            <div class="tiny">${p.pack} · ${money(p.price)}</div>
+            <div class="row" style="margin-top:8px">
+              <div class="qty">
+                <button data-qty="${p.id}" data-d="-1">−</button>
+                <span>${i.qty}</span>
+                <button data-qty="${p.id}" data-d="1">+</button>
+              </div>
+              <b>${money(p.price * i.qty)}</b>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+      const sub = cartSubtotal();
+      document.getElementById("cartTotals").innerHTML = `
+        <div class="totals">
+          <div class="tot-line"><span>Sous-total</span><b>${money(sub)}</b></div>
+          <p class="tiny">Les frais de livraison seront calculés à l’étape suivante.</p>
+          <button class="btn" id="toCheckout">Commander</button>
+        </div>`;
+    }
+
+    function deliveryFee() {
+      if (checkout.mode === "retrait") return 0;
+      return ZONES[checkout.zone] || 0;
+    }
+
+    document.getElementById("cMode").addEventListener("change", () => {
+      document.getElementById("zoneField").classList.toggle("hidden", document.getElementById("cMode").value === "retrait");
+    });
+
+    document.getElementById("toPayment").addEventListener("click", () => {
+      const name = document.getElementById("cName").value.trim();
+      const phone = document.getElementById("cPhone").value.trim();
+      const mode = document.getElementById("cMode").value;
+      const zone = document.getElementById("cZone").value;
+      const address = document.getElementById("cAddress").value.trim();
+      if (!name || !phone) return toast("Nom et téléphone obligatoires");
+      if (!address) return toast("Indiquez l’adresse ou le point de retrait");
+      if (!cart.length) return toast("Panier vide");
+      checkout = { name, phone, mode, zone: mode === "retrait" ? "retrait" : zone, address, note: document.getElementById("cNote").value.trim() };
+      document.getElementById("pPhone").value = phone;
+      go("payment");
+    });
+
+    function renderPayRecap() {
+      const fee = deliveryFee();
+      const sub = cartSubtotal();
+      document.getElementById("payRecap").innerHTML = `
+        <div class="totals">
+          <div class="tot-line"><span>Articles</span><span>${money(sub)}</span></div>
+          <div class="tot-line"><span>${checkout.mode === "retrait" ? "Retrait Garage Kothiary" : "Livraison"}</span><span>${money(fee)}</span></div>
+          <div class="tot-line strong"><span>Total à payer</span><span>${money(sub + fee)}</span></div>
+        </div>`;
+    }
+
+    document.querySelectorAll(".pay-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".pay-card").forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        payMethod = btn.getAttribute("data-pay");
+      });
+    });
+
+    document.getElementById("confirmPay").addEventListener("click", () => {
+      const phone = document.getElementById("pPhone").value.trim();
+      if (!phone) return toast("Numéro de paiement requis");
+      if (!cart.length) return toast("Panier vide");
+      for (const i of cart) {
+        const p = products.find(x => x.id === i.id);
+        if (!p || p.stock < i.qty) return toast("Stock insuffisant pour " + (p ? p.name : i.id));
+      }
+      const items = cart.map(i => {
+        const p = products.find(x => x.id === i.id);
+        p.stock -= i.qty;
+        return { id: p.id, name: p.name, pack: p.pack, price: p.price, qty: i.qty };
+      });
+      const fee = deliveryFee();
+      const sub = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const order = {
+        id: "EGK-" + Date.now().toString().slice(-8),
+        createdAt: new Date().toISOString(),
+        customer: checkout,
+        payMethod,
+        payPhone: phone,
+        items,
+        subtotal: sub,
+        delivery: fee,
+        total: sub + fee,
+        status: "recue",
+        demo: true
+      };
+      orders.unshift(order);
+      cart = [];
+      save(); updateBadge();
+      document.getElementById("thanksText").textContent = "Référence " + order.id + " · " + money(order.total);
+      document.getElementById("thanksBox").innerHTML = `
+        <div><span>Client</span><b>${order.customer.name}</b></div>
+        <div><span>Paiement</span><b>${payMethod === "orange" ? "Orange Money" : "Wave"} (démo)</b></div>
+        <div><span>Mode</span><b>${order.customer.mode === "retrait" ? "Retrait Garage Kothiary" : "Livraison"}</b></div>
+        <div><span>Total</span><b>${money(order.total)}</b></div>`;
+      const lines = [
+        "Commande EMOSFT G-KOTHIARY",
+        "Réf: " + order.id,
+        "Client: " + order.customer.name + " / " + order.customer.phone,
+        order.items.map(i => i.qty + " x " + i.name + " " + i.pack).join(", "),
+        "Total: " + money(order.total),
+        "Paiement: " + (payMethod === "orange" ? "Orange Money" : "Wave") + " (démo)",
+        order.customer.mode === "retrait" ? "Retrait: Garage Kothiary" : "Livraison: " + order.customer.address
+      ].join("\n");
+      const waUrl = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(lines);
+      document.getElementById("waLink").href = waUrl;
+      go("thanks");
+      // Ouverture automatique de WhatsApp avec la commande pré-remplie.
+      // Le bouton reste en secours si le navigateur bloque l'ouverture.
+      const win = window.open(waUrl, "_blank", "noopener");
+      if (!win) toast("Appuyez sur le bouton WhatsApp pour envoyer la commande");
+    });
+
+    function statusLabel(id) { return (STATUS.find(s => s.id === id) || { label: id }).label; }
+
+    function renderOrders() {
+      if (!orders.length) {
+        document.getElementById("ordersList").innerHTML = `<div class="empty">Aucune commande pour le moment.</div>`;
+        return;
+      }
+      document.getElementById("ordersList").innerHTML = orders.map(o => `
+        <article class="card" style="padding:14px;margin-bottom:10px">
+          <div class="row" style="justify-content:space-between">
+            <b>${o.id}</b>
+            <span class="status s-${o.status}">${statusLabel(o.status)}</span>
+          </div>
+          <div class="tiny">${new Date(o.createdAt).toLocaleString("fr-FR")} · ${money(o.total)}</div>
+          <button class="btn ghost" style="margin-top:10px" data-order="${o.id}">Détails</button>
+        </article>`).join("");
+    }
+
+    function renderOrder(id) {
+      const o = orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("orderDetail").innerHTML = `
+        <h3>${o.id}</h3>
+        <p><span class="status s-${o.status}">${statusLabel(o.status)}</span></p>
+        <div class="info-list" style="margin:12px 0">
+          <div><span>Date</span><b>${new Date(o.createdAt).toLocaleString("fr-FR")}</b></div>
+          <div><span>Client</span><b>${o.customer.name}</b></div>
+          <div><span>Téléphone</span><b>${o.customer.phone}</b></div>
+          <div><span>Mode</span><b>${o.customer.mode === "retrait" ? "Retrait Garage Kothiary" : "Livraison"}</b></div>
+          <div><span>Adresse</span><b>${o.customer.address}</b></div>
+          <div><span>Paiement</span><b>${o.payMethod === "orange" ? "Orange Money" : "Wave"} (démo)</b></div>
+          <div><span>Articles</span><b>${money(o.subtotal)}</b></div>
+          <div><span>Livraison</span><b>${money(o.delivery)}</b></div>
+          <div><span>Total</span><b>${money(o.total)}</b></div>
+        </div>
+        ${o.items.map(i => `<p>${i.qty} × ${i.name} ${i.pack} — ${money(i.price * i.qty)}</p>`).join("")}
+        <div class="banner" style="margin:12px 0">Suivi : reçue → confirmée → préparée → en livraison → livrée.</div>
+        <button class="btn ghost" data-go="orders">Retour</button>`;
+      go("order");
+    }
+
+    function renderAdmin() {
+      const sales = orders.filter(o => o.status !== "annulee").reduce((s, o) => s + o.total, 0);
+      document.getElementById("adminStats").innerHTML = `
+        <div class="stat"><span class="tiny">Commandes</span><b>${orders.length}</b></div>
+        <div class="stat"><span class="tiny">Ventes (démo)</span><b>${money(sales)}</b></div>`;
+      document.getElementById("adminProducts").innerHTML = products.map(p => `
+        <div class="card" style="padding:12px;margin-bottom:8px">
+          <b>${p.emoji} ${p.name} ${p.pack}</b>
+          <div class="field"><label>Prix FCFA</label><input type="number" data-price="${p.id}" value="${p.price}" /></div>
+          <div class="field"><label>Stock</label><input type="number" data-stock="${p.id}" value="${p.stock}" /></div>
+          <button class="btn" data-savep="${p.id}">Enregistrer</button>
+        </div>`).join("");
+      document.getElementById("adminOrders").innerHTML = orders.length ? `<div style="overflow:auto"><table>
+        <thead><tr><th>Réf</th><th>Client</th><th>Total</th><th>Statut</th></tr></thead>
+        <tbody>${orders.map(o => `<tr>
+          <td>${o.id}</td><td>${o.customer.name}</td><td>${money(o.total)}</td>
+          <td><select data-st="${o.id}">${STATUS.map(s => `<option value="${s.id}" ${s.id===o.status?"selected":""}>${s.label}</option>`).join("")}</select></td>
+        </tr>`).join("")}</tbody></table></div>` : `<div class="empty">Pas encore de commande.</div>`;
+    }
+
+    document.body.addEventListener("click", (e) => {
+      const goBtn = e.target.closest("[data-go]");
+      if (goBtn) go(goBtn.getAttribute("data-go"));
+      const add = e.target.closest("[data-add]");
+      if (add) addToCart(add.getAttribute("data-add"));
+      const view = e.target.closest("[data-view]");
+      if (view) renderProduct(view.getAttribute("data-view"));
+      const qty = e.target.closest("[data-qty]");
+      if (qty) {
+        const id = qty.getAttribute("data-qty");
+        const d = Number(qty.getAttribute("data-d"));
+        const item = cart.find(i => i.id === id);
+        setQty(id, (item ? item.qty : 0) + d);
+      }
+      const ord = e.target.closest("[data-order]");
+      if (ord) renderOrder(ord.getAttribute("data-order"));
+      const savep = e.target.closest("[data-savep]");
+      if (savep) {
+        const id = savep.getAttribute("data-savep");
+        const p = products.find(x => x.id === id);
+        p.price = Math.max(0, Number(document.querySelector(`[data-price="${id}"]`).value) || 0);
+        p.stock = Math.max(0, Number(document.querySelector(`[data-stock="${id}"]`).value) || 0);
+        save(); toast("Produit mis à jour"); renderAdmin();
+      }
+    });
+    document.body.addEventListener("change", (e) => {
+      const st = e.target.getAttribute("data-st");
+      if (st) {
+        const o = orders.find(x => x.id === st);
+        if (o) { o.status = e.target.value; save(); toast("Statut mis à jour"); }
+      }
+    });
+
+    document.getElementById("btnSearch").addEventListener("click", () => {
+      document.getElementById("searchBar").classList.toggle("hidden");
+      document.getElementById("q").focus();
+    });
+    document.getElementById("q").addEventListener("input", () => {
+      const page = document.querySelector(".page.active").id.replace("page-", "");
+      if (page === "home") renderHome(); else { go("catalog"); renderCatalog(); }
+    });
+    document.getElementById("btnCartTop").addEventListener("click", () => go("cart"));
+    document.body.addEventListener("click", (e) => { if (e.target.id === "toCheckout") go("checkout"); });
+
+    document.getElementById("openAdmin").addEventListener("click", () => document.getElementById("adminModal").classList.remove("hidden"));
+    document.getElementById("adminCancel").addEventListener("click", () => document.getElementById("adminModal").classList.add("hidden"));
+    document.getElementById("adminLogin").addEventListener("click", () => {
+      if (document.getElementById("adminCode").value.trim() !== ADMIN_CODE) return toast("Code incorrect");
+      document.getElementById("adminModal").classList.add("hidden");
+      document.getElementById("adminCode").value = "";
+      go("admin");
+    });
+    document.getElementById("resetDemo").addEventListener("click", () => {
+      products = DEFAULT_PRODUCTS.map(p => ({...p}));
+      save(); renderAdmin(); toast("Catalogue réinitialisé");
+    });
+
+    // ---- Installation sur le téléphone ----
+    {
+      let installEvent = null;
+      let standalone = false;
+      try { standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch {}
+      const box = `<div class="card install-box">
+          <img src="icon-192.png" alt="" />
+          <div>
+            <b>Installez l'application EMOSFT</b>
+            <p class="tiny">Commandez en un geste depuis l'écran d'accueil de votre téléphone.</p>
+            <button class="btn install-btn hidden" data-install>Installer l'application</button>
+            <ol class="install-steps">
+              <li>Ouvrez cette page dans <b style="display:inline">Chrome</b>.</li>
+              <li>Touchez le menu ⋮ en haut à droite.</li>
+              <li>Touchez « Ajouter à l'écran d'accueil », puis « Ajouter ».</li>
+            </ol>
+            <details><summary>Sur iPhone</summary>Dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».</details>
+          </div>
+        </div>`;
+      document.querySelectorAll(".install-slot").forEach(s => { s.innerHTML = standalone ? "" : box; });
+      addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        installEvent = e;
+        document.querySelectorAll(".install-btn").forEach(b => b.classList.remove("hidden"));
+        document.querySelectorAll(".install-steps").forEach(o => o.classList.add("hidden"));
+      });
+      addEventListener("appinstalled", () => {
+        document.querySelectorAll(".install-slot").forEach(s => { s.innerHTML = ""; });
+        toast("Application installée");
+      });
+      document.body.addEventListener("click", async e => {
+        if (!e.target.closest("[data-install]") || !installEvent) return;
+        try { installEvent.prompt(); await installEvent.userChoice; } catch {}
+        installEvent = null;
+      });
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch {}
+      }
+    }
+
+    document.getElementById("logoBox").innerHTML = logoSVG();
+    updateBadge();
+    renderHome();
+  </script>
+</body>
+</html>
